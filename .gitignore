@@ -1,0 +1,14 @@
+# data, images, model weights and results are not part of the repository
+data/
+outputs/
+logs/
+*.pkl
+*.npz
+*.npy
+*.pth
+*.parquet
+*.tar.gz
+*.tgz
+__pycache__/
+.DS_Store
+.claude/

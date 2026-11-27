@@ -1,0 +1,32 @@
+# Core ML
+torch==2.0.1
+torchvision==0.15.2
+torchmetrics>=0.11
+timm>=0.9
+
+# Data
+numpy<2
+pandas>=1.5
+scipy>=1.10
+scikit-learn>=1.2
+pyproj>=3.4
+shapely>=2.0
+
+# Visualization / image
+matplotlib>=3.7
+seaborn>=0.12
+contextily>=1.3
+opencv-python-headless==4.8.1.78
+Pillow>=9.5
+albumentations==1.3.1
+
+# Training utilities
+tqdm>=4.65
+rich>=13.0
+tensorboard>=2.13
+
+# Streamlit app
+streamlit>=1.28
+plotly>=5.15
+folium>=0.14
+streamlit-folium>=0.15

@@ -1,0 +1,143 @@
+# ============================================================
+# harvest_intel/configs/config.yaml
+# Master configuration for all pipeline stages
+# ============================================================
+
+# --- Paths ---
+paths:
+  raw_data_dir: "data/raw"
+  processed_dir: "data/processed"
+  images_dir: "data/images"
+  windowed_dir: "data/windowed"
+  checkpoints_dir: "outputs/checkpoints"
+  metrics_dir: "outputs/metrics"
+  plots_dir: "outputs/plots"
+  tensorboard_dir: "outputs/tensorboard"
+
+# --- MAT files (place in data/raw/) ---
+mat_files:
+  history: "filesLoadedHistory.mat"
+  locations: "filesLoadedLocations.mat"
+  field_shapes: "filesLoadedLocationsFieldShapes.mat"
+  enhanced_shapes: "enhancedFieldShapes.mat"
+  enhanced_shapes_utm: "enhancedFieldShapesUtm.mat"
+  states_ref: "filesLoadedStates_ref.mat"
+
+# --- GPS / Trajectory ---
+gps:
+  crs_wgs84: "EPSG:4326"
+  crs_web_mercator: "EPSG:3857"
+  default_utm_zone: 13
+
+# --- Image Generation ---
+image:
+  size_px: 256          # output resolution
+  half_m: 30            # half-width of bounding box in metres (=> 60m x 60m)
+  zoom: 19              # contextily tile zoom level
+  dpi: 96
+  source: "Esri.WorldImagery"
+  marker_outer_radius: 6
+  marker_inner_radius: 3
+  trail_alpha: 0.7
+  trail_width: 2
+  arrow_length_m: 8
+  window_sec: 60        # seconds per image window
+  stride_sec: 30        # overlap stride
+  min_points_per_window: 5
+
+# --- Vehicle colour mapping (BGR for cv2, RGB for matplotlib) ---
+vehicle_colors:
+  Combine:    [255, 140, 0]    # orange
+  Truck:      [30, 144, 255]   # dodger blue
+  "Grain Kart": [50, 205, 50]  # lime green
+  "Grain Cart": [50, 205, 50]
+  Unknown:    [200, 200, 200]
+
+# --- Vehicle marker shapes ---
+vehicle_markers:
+  Combine: "s"       # square
+  Truck: "^"         # triangle
+  "Grain Kart": "o"
+  "Grain Cart": "o"
+  Unknown: "x"
+
+# --- In-field / Off-field classification ---
+classification:
+  label_col: "infield"
+  pos_label: 1
+  neg_label: 0
+  off_field_value: -100
+  # Dataset splits
+  splits:
+    "60_20_20": [0.6, 0.2, 0.2]
+    "50_20_30": [0.5, 0.2, 0.3]
+    "40_20_40": [0.4, 0.2, 0.4]
+  best_split: "50_20_30"   # from previous experiments
+
+# --- CNN model ---
+cnn:
+  depths: [1, 2, 3, 4]
+  best_depth: 4
+  input_channels: 3
+  base_channels: 16
+  channel_multiplier: 2
+  dropout: 0.3
+  use_batchnorm: true
+
+# --- Transfer learning model (ResNet) ---
+resnet:
+  backbone: "resnet50"
+  pretrained: true
+  freeze_backbone: false
+  dropout: 0.4
+  num_classes: 1
+
+# --- Training ---
+training:
+  seed: 42
+  epochs: 20
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  scheduler: "cosine"      # cosine | step | plateau
+  early_stopping_patience: 5
+  num_workers: 4
+  pin_memory: true
+  amp: true                # mixed precision (Automatic Mixed Precision)
+  gradient_clip: 1.0
+  save_best_only: true
+  log_interval: 50         # batches
+
+# --- Activity recognition ---
+activity:
+  window_sec: 60
+  stride_sec: 30
+  min_vehicles: 1
+  classes:
+    0: "Harvesting"
+    1: "Unloading"
+    2: "Transporting"
+    3: "Idle"
+    4: "Field Entry/Exit"
+  feature_cols:
+    - speed_mean
+    - speed_std
+    - speed_max
+    - bearing_change_mean
+    - bearing_change_std
+    - distance_total
+    - distance_between_vehicles
+    - speed_similarity
+    - bearing_similarity
+    - proximity_ratio
+  temporal_model: "lstm"    # lstm | transformer
+  lstm_hidden: 128
+  lstm_layers: 2
+  lstm_dropout: 0.3
+  seq_len: 20               # timesteps per sequence
+
+# --- Streamlit ---
+streamlit:
+  title: "HarvestIntel — Precision Agriculture Analytics"
+  page_icon: "🌾"
+  max_upload_mb: 200
